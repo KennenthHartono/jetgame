@@ -58,9 +58,13 @@ export function resize(){const W=gfx.W=innerWidth,H=gfx.H=innerHeight,t=lastTier
  rtMB.setSize(w,h);const s=d=>[Math.max(1,w/d|0),Math.max(1,h/d|0)];rtAO.setSize(...s(2));rtB.forEach((r,i)=>r.setSize(...s(2<<i)));rtU.forEach((r,i)=>r.setSize(...s(2<<i)));rtR.setSize(...s(4));reflRT.setSize(...s(t===1?1.6:t===2?2:3));
  const sm=t===1?2048:1024;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);sun.shadow.map?.dispose();sun.shadow.map=null}
  mAO.uniforms.tD.value=mMB.uniforms.tD.value=mBr.uniforms.tD.value=rtS.depthTexture;mMB.uniforms.tC.value=rtS.texture;mAO.uniforms.px.value.set(1/w,1/h);mMB.uniforms.apx.value.set(1/w,1/h);mF.uniforms.px.value.set(1/w,1/h);cam.aspect=W/H}
-let acc=0,cnt=0;
-/* resolusi menyesuaikan sendiri supaya tetap lancar */
-export function autoScale(raw){if(raw>.25)return;acc+=raw;if(++cnt<45)return;const f=acc/cnt;acc=cnt=0;gfx.fps=Math.round(1/f);if(gfx.q)return;const o=gfx.scale;if(f>.0225)gfx.scale=Math.max(.42,o*(f>.035?.75:.87));else if(f<.0145&&o<1&&(gfx.up=(gfx.up||0)+1)>3){gfx.scale=Math.min(1,o*1.07);gfx.up=0}if(Math.abs(o-gfx.scale)>.02)resize()}
+let acc=0,cnt=0,warm=90,good=0,since=99,cap=1;
+/* Resolusi menyesuaikan sendiri supaya tetap lancar. Frame yang tersendat jauh (kompilasi shader,
+   tab di latar belakang) diabaikan, dan resolusi naik lagi begitu ada ruang. */
+export function autoScale(raw){if(raw>.1||warm-->0)return;acc+=raw;if(++cnt<45)return;const f=acc/cnt;acc=cnt=0;gfx.fps=Math.round(1/f);if(gfx.q)return;const o=gfx.scale;since++;
+ if(f>.0225){good=0;gfx.scale=Math.max(.42,o*(f>.035?.75:.87));if(since<4)cap=gfx.scale}
+ else if(f<.0182&&o<cap){if(++good>3){good=since=0;gfx.scale=Math.min(cap,o*1.12)}}else good=0;
+ if(Math.abs(o-gfx.scale)>.02)resize()}
 
 /* ---------- satu frame ---------- */
 const pCam=new V3(),pR=new THREE.Matrix4(),mA=new THREE.Matrix4(),mB=new THREE.Matrix4();let first=true,fr=0;
