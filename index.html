@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Jet Senja</title>
+<meta name="claude:search" content="Game tempur pesawat jet 3D di browser, dibuat dengan three.js. Enam misi di selat berpulau karst dengan suasana senja, fajar, siang, badai, malam, dan gunung api, ditambah mode tanpa akhir, bos, hangar untuk upgrade dan tiga jet, serta 12 teknik grafis yang bisa dinyalakan satu per satu. Arcade rail shooter, jet fighter, flight combat.">
+<meta name="description" content="Game tempur jet 3D langsung di browser. Enam misi, tiga jet, bos, dan mode tanpa akhir.">
+<meta property="og:title" content="Jet Senja"><meta property="og:description" content="Game tempur jet 3D langsung di browser."><meta property="og:image" content="https://kennenthhartono.github.io/jetgame/docs/senja.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff5b3a'/%3E%3Cpath d='M16 4l2.5 10L28 21v2l-9.500-2-.8 5L21 28v1h-10v-1l3.300-2-.8-5L4 23v-2l9.500-7z' fill='%23fff8f0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<canvas id="gl" aria-label="Arena terbang Jet Senja"></canvas>
+<canvas id="hud"></canvas>
+<div id="hurt"></div><div id="fade" class="on"></div>
+
+<div id="play" class="sh" hidden>
+ <div id="sc"><b id="score">0</b><span id="obj"></span><span id="combo"></span></div>
+ <div id="mid"><div id="boss" hidden><span></span><div class="bar hot"><i></i></div></div><div id="cargo" hidden><span>Kargo</span><div class="bar"><i></i></div></div></div>
+ <button id="bP" aria-label="Jeda">Jeda</button>
+ <div id="bot"><label>Armor</label><div class="bar" id="hp"><i></i></div><label>Boost</label><div class="bar" id="bo"><i></i></div></div>
+ <div id="wep"><div id="lives"></div><label>Rudal</label><div id="mis"></div><label id="fl">Fokus</label><div class="bar" id="fo"><i></i></div></div>
+ <div id="radio"><b>Menara</b><span></span></div>
+ <div id="tut" hidden><span></span><button id="skip">Lewati latihan</button></div>
+</div>
+<div id="msg" class="sh" role="status"><b></b><span></span></div>
+<div id="touch"><button id="tF">Fokus</button><button id="tB">Boost</button><button id="tR">Guling</button><button id="tM">Rudal</button></div>
+
+<section class="scr" id="s-menu"><div class="bank sh"><span id="mStar"></span><span id="mCr"></span></div>
+ <div class="col"><h1 class="sh">Jet Senja</h1><p class="sh" id="load">Menyiapkan langit dan laut…</p>
+ <nav><button class="pri" id="go" disabled>Memuat</button><button data-go="misi">Pilih misi</button><button id="bEnd">Tanpa akhir</button><button data-go="hangar">Hangar</button><button data-go="lab">12 teknik grafis</button><button data-go="set">Pengaturan</button></nav></div></section>
+
+<section class="scr full" id="s-misi" hidden><header><h2>Pilih misi</h2><button data-go="menu">Kembali</button></header><div id="cards"></div></section>
+
+<section class="scr" id="s-hangar" hidden><div class="panel"><header><h2>Hangar</h2><button data-go="menu">Kembali</button></header><p class="money"><b id="hCr"></b> kredit</p><div id="jets"></div><h3>Warna</h3><div id="paints"></div><h3>Upgrade</h3><div id="ups"></div></div></section>
+
+<section class="scr" id="s-lab" hidden><div class="panel"><header><h2>12 teknik grafis</h2><button data-go="back">Kembali</button></header><p>Matikan satu per satu dan lihat bedanya. Saat terbang, pakai tombol 1 sampai =.</p><div class="two"><button id="all1">Semua nyala</button><button id="all0">Semua mati</button></div><div id="list"></div><button class="pri" id="demo">Putar demo otomatis</button></div></section>
+
+<section class="scr" id="s-set" hidden><div class="panel"><header><h2>Pengaturan</h2><button data-go="back">Kembali</button></header>
+ <label for="vm">Musik</label><input type="range" id="vm" min="0" max="1" step=".05"><label for="vs">Efek suara</label><input type="range" id="vs" min="0" max="1" step=".05">
+ <h3>Kesulitan</h3><div class="seg" id="diff"></div><h3>Kualitas grafis</h3><div class="seg" id="qual"></div>
+ <button class="sw" role="switch" id="shk">Guncangan kamera<i></i></button><button class="sw" role="switch" id="inv">Balik atas-bawah (stik dan sentuh)<i></i></button><button class="sw" role="switch" id="fps">Tampilkan FPS<i></i></button>
+ <h3>Kontrol</h3><div id="keys"></div><button id="full">Layar penuh</button><button id="reset">Hapus progres</button></div></section>
+
+<section class="scr" id="s-pause" hidden><div class="col"><h1 class="sh">Jeda</h1><nav><button class="pri" id="res">Lanjut terbang</button><button id="again">Ulang dari awal</button><button data-go="lab">12 teknik grafis</button><button data-go="set">Pengaturan</button><button id="out">Keluar ke menu</button></nav></div></section>
+
+<section class="scr full" id="s-result" hidden><div class="res"><h1 id="rT"></h1><p id="rP"></p><div id="rS"></div><dl id="rD"></dl><nav><button class="pri" id="rN"></button><button id="rA">Ulangi</button><button data-go="hangar">Hangar</button><button data-go="menu">Menu</button></nav></div></section>
+<div id="fpsv" class="sh" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
