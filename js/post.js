@@ -10,9 +10,12 @@ const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qm=new
 const Q=(f,u)=>new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uT:U.uT,uTime:U.uTime,...u},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform float uT[12];uniform float uTime;float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n'+f});
 const u=(v=null)=>({value:v}),PXS=new THREE.Vector2(),iP=new THREE.Matrix4(),iVP=new THREE.Matrix4(),pVP=new THREE.Matrix4();
 const mAO=Q(`uniform sampler2D tD;uniform mat4 iP;uniform vec2 px;uniform float pf;
-vec3 vp(vec2 q){q=(floor(q/px)+.5)*px;vec4 a=iP*vec4(q*2.-1.,texture2D(tD,q).r*2.-1.,1.);return a.xyz/a.w;}
-void main(){float d=texture2D(tD,v).r;if(d>=.99999||uT[3]<.01){gl_FragColor=vec4(1.);return;}vec3 p=vp(v);float z=-p.z;
- vec3 l=p-vp(v-vec2(px.x,0.)),r=vp(v+vec2(px.x,0.))-p,b=p-vp(v-vec2(0.,px.y)),t=vp(v+vec2(0.,px.y))-p;
+// Ambil kedalaman tepat di satu piksel. Buffer ini setengah resolusi, jadi pusat pikselnya jatuh di batas
+// piksel penuh; tanpa geseran +.25 pembulatannya goyah dan muncul garis-garis mendatar.
+vec3 at(ivec2 i){i=clamp(i,ivec2(0),textureSize(tD,0)-1);vec4 a=iP*vec4((vec2(i)+.5)*px*2.-1.,texelFetch(tD,i,0).r*2.-1.,1.);return a.xyz/a.w;}
+vec3 vp(vec2 q){return at(ivec2(floor(q/px+.25)));}
+void main(){ivec2 c=ivec2(floor(v/px+.25));float d=texelFetch(tD,c,0).r;if(d>=.99999||uT[3]<.01){gl_FragColor=vec4(1.);return;}vec3 p=at(c);float z=-p.z;
+ vec3 l=p-at(c-ivec2(1,0)),r=at(c+ivec2(1,0))-p,b=p-at(c-ivec2(0,1)),t=at(c+ivec2(0,1))-p;
  vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));
  float rad=clamp(z*.055,.9,26.),rs=min(rad*pf/z,.16);float a=ign(gl_FragCoord.xy)*6.283,o=0.;
  for(int i=0;i<12;i++){float k=(float(i)+.5)/12.;a+=2.399963;vec3 q=vp(v+vec2(cos(a)*px.x/px.y,sin(a))*rs*k)-p;float L=dot(q,q);o+=max(dot(q,n)-.03*rad-.0012*z,0.)/(sqrt(L)+1e-3)*smoothstep(rad*rad*2.2,0.,L);}
